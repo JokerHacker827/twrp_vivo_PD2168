@@ -1,0 +1,18 @@
+# mount point   fstype  device                                  flags
+/system         ext4    /dev/block/mapper/system                flags=display="System";logical
+/vendor         ext4    /dev/block/mapper/vendor                flags=display="Vendor";logical
+/product        ext4    /dev/block/mapper/product               flags=display="Product";logical
+/oem            ext4    /dev/block/mapper/cust                  flags=display="Cust (OEM)";logical
+/vgc            ext4    /dev/block/mapper/vgc                   flags=display="VGC";logical
+/metadata       ext4    /dev/block/by-name/md_udc               flags=display="Metadata";backup=1
+/data           ext4    /dev/block/by-name/userdata             flags=fileencryption=aes-256-xts:aes-256-cts:v2,keydirectory=/metadata/vold/metadata_encryption
+/cache          ext4    /dev/block/by-name/cache                flags=display="Cache"
+/boot           emmc    /dev/block/by-name/boot                 flags=display="Boot";backup=1;flashimg=1
+/recovery       emmc    /dev/block/by-name/recovery             flags=display="Recovery";backup=1;flashimg=1
+/dtbo           emmc    /dev/block/by-name/dtbo                 flags=display="DTBO";backup=1;flashimg=1
+/vbmeta         emmc    /dev/block/by-name/vbmeta               flags=display="VBMeta";backup=1;flashimg=1
+/nvram          emmc    /dev/block/by-name/nvram                flags=display="NVRAM";backup=1
+/nvdata         ext4    /dev/block/by-name/nvdata               flags=display="NVDATA";backup=1
+/persist        ext4    /dev/block/by-name/persist              flags=display="Persist";backup=1
+/external_sd    vfat    /dev/block/mmcblk0p1                    flags=display="MicroSD";storage;wipeingui;removable
+/usb_otg        vfat    /dev/block/sdd1                         flags=display="USB-OTG";storage;wipeingui;removable

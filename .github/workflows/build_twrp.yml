@@ -1,0 +1,50 @@
+name: Build TWRP for Vivo Y10 (PD2168)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Maximize Build Space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/share/boost /usr/local/lib/android
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex g++-multilib gcc-multilib git gnupg gperf imagemagick lib32ncurses5-dev lib32readline-dev lib32z1-dev liblz4-tool libncurses5 libncurses5-dev libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync schedtool squashfs-tools xsltproc zip zlib1g-dev python3-is-python3 git-lfs
+
+      - name: Install repo
+        run: |
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod a+x ~/bin/repo
+          echo "$HOME/bin" >> $GITHUB_PATH
+
+      - name: Sync TWRP 11.0 Minimal Manifest
+        run: |
+          mkdir -p ~/twrp && cd ~/twrp
+          git config --global user.name "Builder"
+          git config --global user.email "builder@example.com"
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_aosp.git -b twrp-11
+          repo sync -c -j$(nproc --all) --force-sync --no-clone-bundle --no-tags
+
+      - name: Copy Device Tree
+        uses: actions/checkout@v4
+        with:
+          path: twrp/device/vivo/PD2168
+
+      - name: Build TWRP Recovery Image
+        run: |
+          cd ~/twrp
+          source build/envsetup.sh
+          export ALLOW_MISSING_DEPENDENCIES=true
+          lunch omni_PD2168-eng
+          mka -j$(nproc --all) recoveryimage
+
+      - name: Upload twrp.img Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: TWRP-PD2168-11.0
+          path: ~/twrp/out/target/product/PD2168/recovery.img

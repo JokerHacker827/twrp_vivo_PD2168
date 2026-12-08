@@ -1,0 +1,5 @@
+PRODUCT_MAKEFILES := \
+    $(LOCAL_DIR)/omni_PD2168.mk
+
+COMMON_LUNCH_CHOICES := \
+    omni_PD2168-eng
